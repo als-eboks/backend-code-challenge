@@ -1,6 +1,7 @@
+using CodeChallenge.Api.Logic;
 using CodeChallenge.Api.Models;
-using CodeChallenge.Api.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace CodeChallenge.Api.Controllers;
 
@@ -8,48 +9,41 @@ namespace CodeChallenge.Api.Controllers;
 [Route("api/v1/organizations/{organizationId}/messages")]
 public class MessagesController : ControllerBase
 {
-    private readonly IMessageRepository _repository;
+    private readonly IMessageLogic _messageLogic;
     private readonly ILogger<MessagesController> _logger;
 
-    public MessagesController(IMessageRepository repository, ILogger<MessagesController> logger)
+    public MessagesController(IMessageLogic repository, ILogger<MessagesController> logger)
     {
-        _repository = repository;
+        _messageLogic = repository;
         _logger = logger;
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Message>>> GetAll(Guid organizationId)
     {
-        // TODO: Implement
-        //throw new NotImplementedException();
-        try { 
-            var messages = await _repository.GetAllByOrganizationAsync(organizationId);
-            return Ok(messages);
+        try
+        {
+            var result = await _messageLogic.GetAllMessagesAsync(organizationId);
+            return Ok(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving messages for organization {OrganizationId}", organizationId);
+            _logger.LogError(ex, "Error retrieving result for organization {OrganizationId}", organizationId);
             return StatusCode(500, "Internal server error");
         }
-
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<Message>> GetById(Guid organizationId, Guid id)
     {
-        // TODO: Implement
-        //throw new NotImplementedException();
-        try { 
-            var message = await _repository.GetByIdAsync(organizationId, id);
-            if (message == null)
-            {
-                return NotFound();
-            }
-            return Ok(message);
+        try
+        {
+            var result = await _messageLogic.GetMessageAsync(organizationId, id);
+            return Ok(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving message {MessageId} for organization {OrganizationId}", id, organizationId);
+            _logger.LogError(ex, "Error retrieving result {MessageId} for organization {OrganizationId}", id, organizationId);
             return StatusCode(500, "Internal server error");
         }
     }
@@ -57,50 +51,29 @@ public class MessagesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Message>> Create(Guid organizationId, [FromBody] CreateMessageRequest request)
     {
-        // TODO: Implement
         try
         {
-            var message = new Message
-            {
-                Id = Guid.NewGuid(),
-                OrganizationId = organizationId,
-                Title = request.Title,
-                Content = request.Content,
-                IsActive = true,
-                CreatedAt = DateTime.UtcNow
-            };
-            await _repository.CreateAsync(message);
-            return CreatedAtAction(nameof(GetById), new { organizationId = organizationId, id = message.Id }, message);
+            var result = await _messageLogic.CreateMessageAsync(organizationId, request);
+            return Ok(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating message for organization {OrganizationId}", organizationId);
+            _logger.LogError(ex, "Error creating result for organization {OrganizationId}", organizationId);
             return StatusCode(500, "Internal server error");
-            // throw new NotImplementedException();
         }
     }
 
     [HttpPut("{id}")]
     public async Task<ActionResult> Update(Guid organizationId, Guid id, [FromBody] UpdateMessageRequest request)
     {
-        // TODO: Implement
-        // throw new NotImplementedException();
         try
         {
-            var existingMessage = await _repository.GetByIdAsync(organizationId, id);
-            if (existingMessage == null)
-            {
-                return NotFound();
-            }
-            existingMessage.Title = request.Title;
-            existingMessage.Content = request.Content;
-            existingMessage.IsActive = request.IsActive;
-            await _repository.UpdateAsync(existingMessage);
-            return NoContent();
+            var result = await _messageLogic.UpdateMessageAsync(organizationId, id, request);
+            return Ok(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error updating message {MessageId} for organization {OrganizationId}", id, organizationId);
+            _logger.LogError(ex, "Error updating result {MessageId} for organization {OrganizationId}", id, organizationId);
             return StatusCode(500, "Internal server error");
         }
     }
@@ -108,28 +81,14 @@ public class MessagesController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<ActionResult> Delete(Guid organizationId, Guid id)
     {
-        // TODO: Implement
-        // throw new NotImplementedException();
         try
         {
-            var existingMessage = await _repository.GetByIdAsync(organizationId, id);
-            if (existingMessage == null)
-            {
-                return NotFound();
-            }
-            var deleted = await _repository.DeleteAsync(organizationId, id);
-            if (deleted)
-            {
-                return NoContent();
-            }
-            else
-            {
-                return StatusCode(500, "Internal server error");
-            }
+            var result = await _messageLogic.DeleteMessageAsync(organizationId, id);
+            return Ok(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error deleting message {MessageId} for organization {OrganizationId}", id, organizationId);
+            _logger.LogError(ex, "Error deleting result {MessageId} for organization {OrganizationId}", id, organizationId);
             return StatusCode(500, "Internal server error");
         }
     }
