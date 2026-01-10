@@ -1,6 +1,8 @@
 ﻿using CodeChallenge.Api.Controllers;
 using CodeChallenge.Api.Models;
 using CodeChallenge.Api.Repositories;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CodeChallenge.Api.Logic
 {
@@ -8,20 +10,30 @@ namespace CodeChallenge.Api.Logic
     {
         private readonly IMessageRepository _repository;
         public MessageLogic(IMessageRepository repo) => _repository = repo;
-        public async Task<Result> CreateMessageAsync(Guid organizationId, CreateMessageRequest request)
+        public async Task<Result<Message>> CreateMessageAsync(Guid organizationId, CreateMessageRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.Title) || request.Title.Length < 3
             || request.Title.Length > 200)
-                return await Result.ValidationError("Title is required and must be between 3 and 200 characters");
+                return Result<Message>.Fail(
+     ResultType.ValidationError,
+     "Title is required and must be between 3 and 200 characters"
+ );
+            //return await Result.ValidationError("Title is required and must be between 3 and 200 characters");
 
             if (request.Content.Length < 10 || request.Content.Length > 1000)
-                return await Result.ValidationError("Content must be between 10 and 1000 characters");
+                return Result<Message>.Fail(
+    ResultType.ValidationError,
+    "Content must be between 10 and 1000 characters"
+);
 
-            //bool result = await _repository.ExistsTitle(organizationId, request.Title);
-            //if (result)
-            //    return Result.Conflict("Title already exists");
-           
-            var message = new Message
+            Message msg = await _repository.GetByTitleAsync(organizationId, request.Title);
+            if (msg != null)
+                return Result<Message>.Fail(
+   ResultType.Conflict,
+   "Title must be unique per organization");
+
+
+           var message = new Message
             {
                 Id = Guid.NewGuid(),
                 OrganizationId = organizationId,
@@ -31,11 +43,11 @@ namespace CodeChallenge.Api.Logic
             };
 
             var created = await _repository.CreateAsync(message);
-            return Result.Success(created);
+            return Result<Message>.Ok( created );
 
         }
 
-        public Task<Result> DeleteMessageAsync(Guid organizationId, Guid id)
+        public Task<Result<Message>>  DeleteMessageAsync(Guid organizationId, Guid id)
         {
             throw new NotImplementedException();
         }
@@ -50,9 +62,11 @@ namespace CodeChallenge.Api.Logic
             throw new NotImplementedException();
         }
 
-        public Task<Result> UpdateMessageAsync(Guid organizationId, Guid id, UpdateMessageRequest request)
+        public Task<Result<Message>> UpdateMessageAsync(Guid organizationId, Guid id, UpdateMessageRequest request)
         {
             throw new NotImplementedException();
         }
+
+     
     }
 }
