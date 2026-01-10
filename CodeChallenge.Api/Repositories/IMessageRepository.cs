@@ -10,4 +10,5 @@ public interface IMessageRepository
     Task<Message> CreateAsync(Message message);
     Task<Message?> UpdateAsync(Message message);
     Task<bool> DeleteAsync(Guid organizationId, Guid id);
+    //Task<bool> ExistsTitle(Guid organizationId, string title);
 }

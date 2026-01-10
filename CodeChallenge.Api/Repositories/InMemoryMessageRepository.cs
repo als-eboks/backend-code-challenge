@@ -36,11 +36,11 @@ public class InMemoryMessageRepository : IMessageRepository
 
     public Task<Message?> GetByTitleAsync(Guid organizationId, string title)
     {
-  lock (_lock)
-      {
-     var message = _messages.Values
-  .FirstOrDefault(m => m.OrganizationId == organizationId && 
-      m.Title.Equals(title, StringComparison.OrdinalIgnoreCase));
+        lock (_lock)
+        {
+            var message = _messages.Values
+         .FirstOrDefault(m => m.OrganizationId == organizationId &&
+             m.Title.Equals(title, StringComparison.OrdinalIgnoreCase));
             return Task.FromResult(message);
         }
     }
@@ -72,13 +72,28 @@ public class InMemoryMessageRepository : IMessageRepository
 
     public Task<bool> DeleteAsync(Guid organizationId, Guid id)
     {
-lock (_lock)
+        lock (_lock)
         {
-  if (_messages.TryGetValue(id, out var message) && message.OrganizationId == organizationId)
-     {
-       return Task.FromResult(_messages.Remove(id));
-          }
-      return Task.FromResult(false);
-}
+            if (_messages.TryGetValue(id, out var message) && message.OrganizationId == organizationId)
+            {
+                return Task.FromResult(_messages.Remove(id));
+            }
+            return Task.FromResult(false);
+        }
     }
+
+    //public Task<bool> ExistsTitle(Guid organizationId, string title)
+    //{
+    //    lock (_lock)
+    //    {
+    //        var message = _messages.Values
+    //     .FirstOrDefault(m => m.OrganizationId == organizationId &&
+    //         m.Title.Equals(title, StringComparison.OrdinalIgnoreCase));
+
+    //        if (message is not null)
+    //            return Task.FromResult(true);
+    //        else
+    //            return Task.FromResult(false);
+    //    }
+    //}
 }

@@ -1,6 +1,26 @@
+
+
+using CodeChallenge.Api.Models;
+
 namespace CodeChallenge.Api.Logic;
 
-public abstract record Result;
+public abstract record Result
+{
+    internal static Result Conflict(string v)
+    {
+        return Conflict(v);
+    }
+
+    internal static Result Success(Message created)
+    {
+        return Success(created);
+    }
+
+    internal static async Task<Result> ValidationError(string v)
+    {
+       return await ValidationError(v);
+    }
+}
 
 public record Success : Result;
 public record Created<T>(T Value) : Result;
