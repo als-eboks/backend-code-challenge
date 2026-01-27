@@ -1,11 +1,11 @@
-namespace CodeChallenge.Api.Logic;
+namespace CodeChallenge.Logic;
 
 public abstract record Result;
 
-public record Success : Result;
-public record Created<T>(T Value) : Result;
-public record Updated : Result;
-public record Deleted : Result;
+public record Success<T>(T Value) : Result;
+
 public record NotFound(string Message) : Result;
+
 public record Conflict(string Message) : Result;
-public record ValidationError(Dictionary<string, string[]> Errors) : Result;
+
+public record ValidationError(string Message) : Result;

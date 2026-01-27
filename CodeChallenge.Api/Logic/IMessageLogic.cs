@@ -1,12 +1,14 @@
-using CodeChallenge.Api.Models;
+using CodeChallenge.Contracts;
+using CodeChallenge.Logic;
+using CodeChallenge.Models;
 
-namespace CodeChallenge.Api.Logic;
+namespace CodeChallenge.Logic;
 
 public interface IMessageLogic
 {
-    Task<Result> CreateMessageAsync(Guid organizationId, CreateMessageRequest request);
-    Task<Result> UpdateMessageAsync(Guid organizationId, Guid id, UpdateMessageRequest request);
-    Task<Result> DeleteMessageAsync(Guid organizationId, Guid id);
-    Task<Message?> GetMessageAsync(Guid organizationId, Guid id);
-    Task<IEnumerable<Message>> GetAllMessagesAsync(Guid organizationId);
+    Result GetAll(Guid organizationId);
+    Result GetById(Guid organizationId, Guid id);
+    Result Create(Guid organizationId, CreateMessageRequest request);
+    Result Update(Guid organizationId, Guid id, UpdateMessageRequest request);
+    Result Delete(Guid organizationId, Guid id);
 }
