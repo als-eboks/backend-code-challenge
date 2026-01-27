@@ -1,5 +1,6 @@
-using CodeChallenge.Api.Models;
-using CodeChallenge.Api.Repositories;
+using CodeChallenge.Contracts;
+using CodeChallenge.Logic;
+using CodeChallenge.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CodeChallenge.Api.Controllers;
@@ -8,47 +9,46 @@ namespace CodeChallenge.Api.Controllers;
 [Route("api/v1/organizations/{organizationId}/messages")]
 public class MessagesController : ControllerBase
 {
-    private readonly IMessageRepository _repository;
-    private readonly ILogger<MessagesController> _logger;
+    private readonly IMessageLogic _logic;
 
-    public MessagesController(IMessageRepository repository, ILogger<MessagesController> logger)
+    public MessagesController(IMessageLogic logic)
     {
-        _repository = repository;
-        _logger = logger;
+        _logic = logic;
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Message>>> GetAll(Guid organizationId)
-    {
-        // TODO: Implement
-        throw new NotImplementedException();
-    }
+    public IActionResult GetAll(Guid organizationId) =>
+        Map(_logic.GetAll(organizationId));
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<Message>> GetById(Guid organizationId, Guid id)
-    {
-        // TODO: Implement
-        throw new NotImplementedException();
-    }
+    public IActionResult Get(Guid organizationId, Guid id) =>
+        Map(_logic.GetById(organizationId, id));
 
     [HttpPost]
-    public async Task<ActionResult<Message>> Create(Guid organizationId, [FromBody] CreateMessageRequest request)
+    public IActionResult Create(Guid organizationId, CreateMessageRequest request)
     {
-        // TODO: Implement
-        throw new NotImplementedException();
+        var result = _logic.Create(organizationId, request);
+        return result is Success<Message> success
+            ? CreatedAtAction(nameof(Get), new { organizationId, id = success.Value.Id }, success.Value)
+            : Map(result);
     }
 
     [HttpPut("{id}")]
-    public async Task<ActionResult> Update(Guid organizationId, Guid id, [FromBody] UpdateMessageRequest request)
-    {
-        // TODO: Implement
-        throw new NotImplementedException();
-    }
+    public IActionResult Update(Guid organizationId, Guid id, UpdateMessageRequest request) =>
+        Map(_logic.Update(organizationId, id, request));
 
     [HttpDelete("{id}")]
-    public async Task<ActionResult> Delete(Guid organizationId, Guid id)
+    public IActionResult Delete(Guid organizationId, Guid id) =>
+        Map(_logic.Delete(organizationId, id));
+
+    private IActionResult Map(Result result) => result switch
     {
-        // TODO: Implement
-        throw new NotImplementedException();
-    }
+        Success<object> => Ok(),
+        Success<Message> s => Ok(s.Value),
+        Success<IEnumerable<Message>> s => Ok(s.Value),
+        NotFound n => NotFound(n.Message),
+        Conflict c => Conflict(c.Message),
+        ValidationError v => BadRequest(v.Message),
+        _ => StatusCode(500)
+    };
 }
