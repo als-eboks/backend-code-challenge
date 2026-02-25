@@ -35,8 +35,19 @@ Start the test by forking this repository, and complete the following tasks:
 - `DELETE /api/v1/organizations/{organizationId}/messages/{id}` - Delete a message
 
 **Question 1:** Describe your implementation approach and the key decisions you made.
+For Task 1, I implemented a RESTful API using MessagesController to handle CRUD operations for messages under an organization.
+
+The controller uses IMessageRepository via Dependency Injection to perform all data access operations. The repository follows an asynchronous pattern to improve scalability and responsiveness.
+
+The API route structure is:
+
+api/v1/organizations/{organizationId}/messages
 
 **Question 2:** What would you improve or change if you had more time?
+Would have implemented Logging Mechanism.
+would have implemented Authentication part.
+Would have handled http exceptinos properly.
+WOuld have added pagination.
 
 commit the code as task-1
 
@@ -55,8 +66,22 @@ commit the code as task-1
 4. Update Controller to use `IMessageLogic` instead of directly using the repository
 
 **Question 3:** How did you approach the validation requirements and why?
+All business rules are enforced in MessageLogic instead of the controller.
+This keeps controllers thin and focused on HTTP handling, while the logic layer handles rules consistently.
+Validation rules implemented
+Title: required, 3–200 characters, unique per organization.
+Content: 10–1000 characters.
+Active status: only messages with IsActive = true can be updated or deleted.
+UpdatedAt: automatically updated on modifications.
+
+Why this approach:
+Ensures consistent validation across all endpoints.
+easily testable.
 
 **Question 4:** What changes would you make to this implementation for a production environment?
+Authoruzation and security
+Error handling and logging improvements
+API documentation and versioning
 
 commit the code as task-2
 
@@ -77,5 +102,14 @@ commit the code as task-2
 **Question 5:** Explain your testing strategy and the tools you chose.
 
 **Question 6:** What other scenarios would you test in a real-world application?
+Integration tests:
+
+Tests with the real database to validate repository logic and EF Core behavior.
+Endpoint tests for the API layer to ensure correct HTTP responses.
+
+Performance and load scenarios:
+Testing GetAllMessagesAsync with large datasets to ensure pagination and filtering work correctly.
+
+Error handling:
 
 commit the code as task-3
